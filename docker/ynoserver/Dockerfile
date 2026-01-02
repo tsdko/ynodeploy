@@ -2,7 +2,7 @@
 # NOTE: This file expects the build context to be set to the ynoserver source code directory.
 
 ARG GOLANG_VERSION=1.25
-FROM golang:${GOLANG_VERSION} as base
+FROM golang:${GOLANG_VERSION}-alpine as base
 
 WORKDIR /opt/ynoserver
 
@@ -15,8 +15,8 @@ RUN go build
 # Add yno user
 ARG UID=10001
 ARG GID=10001
-RUN groupadd -g "${GID}" yno
-RUN useradd -m -u ${UID} -g yno yno
+RUN addgroup -g "${GID}" yno
+RUN adduser -D -u ${UID} -G yno yno
 
 # Let yno user write to the sockets directory
 RUN mkdir -p sockets && \
