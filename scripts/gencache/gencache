@@ -8,5 +8,5 @@ reposdir=$(readlink -f "$basedir"/../../repos)
 
 docker build -t easyrpg_gencache "$basedir"
 
-docker run --rm -v $(pwd):/src:rw -u $(id -u):$(id -g) easyrpg_gencache sh -c "cd /src && gencache $*"
+docker run --rm -v $(pwd):/work:rw -u $(id -u):$(id -g) easyrpg_gencache /bin/gencache "$@"
 exit $?
