@@ -10,7 +10,7 @@ WORKDIR /opt/ynoserver
 COPY . .
 
 # Build the binary
-RUN go build
+RUN go build && go clean -cache
 
 # Add yno user
 ARG UID=10001
