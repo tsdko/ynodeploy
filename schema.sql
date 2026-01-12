@@ -97,7 +97,8 @@ CREATE TABLE IF NOT EXISTS chatMessages (
     partyId INT DEFAULT NULL,
     timestamp TIMESTAMP NOT NULL DEFAULT UTC_TIMESTAMP,
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
-    INDEX partyId (partyId)
+    INDEX partyId (partyId)/*,
+    FOREIGN KEY (partyId) REFERENCES parties(id) ON DELETE CASCADE*/
 );
 
 -- Game locations
@@ -460,5 +461,6 @@ CREATE TABLE IF NOT EXISTS rankingEntries (
     timestamp TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (categoryId, subCategoryId, uuid),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
-    FOREIGN KEY (categoryId) REFERENCES rankingCategories(categoryId)
+    FOREIGN KEY (categoryId) REFERENCES rankingCategories(categoryId)/*,
+    FOREIGN KEY (subCategoryId) REFERENCES rankingSubCategories(subCategoryId)*/
 );
