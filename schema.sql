@@ -3,8 +3,8 @@
 
 -- Players table - core player information
 CREATE TABLE IF NOT EXISTS players (
-    uuid VARCHAR(16) NOT NULL PRIMARY KEY,
-    ip VARCHAR(45) DEFAULT NULL,
+    uuid CHAR(16) NOT NULL PRIMARY KEY,
+    ip VARCHAR(39) DEFAULT NULL,
     rank INT NOT NULL DEFAULT 0,
     banned TINYINT(1) NOT NULL DEFAULT 0,
     muted TINYINT(1) NOT NULL DEFAULT 0,
@@ -15,11 +15,11 @@ CREATE TABLE IF NOT EXISTS players (
 
 -- Accounts table - registered user accounts
 CREATE TABLE IF NOT EXISTS accounts (
-    uuid VARCHAR(16) NOT NULL PRIMARY KEY,
-    ip VARCHAR(45) DEFAULT NULL,
+    uuid CHAR(16) NOT NULL PRIMARY KEY,
+    ip VARCHAR(39) DEFAULT NULL,
     user VARCHAR(12) NOT NULL UNIQUE,
-    pass VARCHAR(255) NOT NULL,
-    badge VARCHAR(255) NOT NULL DEFAULT 'null',
+    pass CHAR(60) NOT NULL,
+    badge VARCHAR(32) NOT NULL DEFAULT 'null',
     badgeSlotRows INT NOT NULL DEFAULT 1,
     badgeSlotCols INT NOT NULL DEFAULT 3,
     screenshotLimit INT NOT NULL DEFAULT 10,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 -- Player sessions - authentication tokens
 CREATE TABLE IF NOT EXISTS playerSessions (
     sessionId VARCHAR(32) NOT NULL PRIMARY KEY,
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     expiration DATETIME NOT NULL,
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
     INDEX idx_uuid (uuid),
@@ -43,21 +43,21 @@ CREATE TABLE IF NOT EXISTS playerSessions (
 
 -- Player game data - per-game player information
 CREATE TABLE IF NOT EXISTS playerGameData (
-    uuid VARCHAR(16) NOT NULL,
-    game VARCHAR(50) NOT NULL,
-    name VARCHAR(255) NOT NULL DEFAULT '',
-    systemName VARCHAR(255) NOT NULL DEFAULT '',
-    spriteName VARCHAR(255) NOT NULL DEFAULT '',
-    spriteIndex INT NOT NULL DEFAULT 0,
+    uuid CHAR(16) NOT NULL,
+    game CHAR(16) NOT NULL,
+    name VARCHAR(12) NOT NULL DEFAULT '',
+    systemName VARCHAR(32) NOT NULL DEFAULT '',
+    spriteName VARCHAR(32) NOT NULL DEFAULT '',
+    spriteIndex TINYINT(8) NOT NULL DEFAULT 0,
     online TINYINT(1) NOT NULL DEFAULT 0,
     timestampLastActive DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    lastGlobalMsgId VARCHAR(12) DEFAULT NULL,
-    lastPartyMsgId VARCHAR(12) DEFAULT NULL,
-    medalCountBronze INT NOT NULL DEFAULT 0,
-    medalCountSilver INT NOT NULL DEFAULT 0,
-    medalCountGold INT NOT NULL DEFAULT 0,
-    medalCountPlatinum INT NOT NULL DEFAULT 0,
-    medalCountDiamond INT NOT NULL DEFAULT 0,
+    lastGlobalMsgId CHAR(12) DEFAULT NULL,
+    lastPartyMsgId CHAR(12) DEFAULT NULL,
+    medalCountBronze TINYINT(100) DEFAULT 0,
+    medalCountSilver TINYINT(100) DEFAULT 0,
+    medalCountGold TINYINT(100) DEFAULT 0,
+    medalCountPlatinum TINYINT(100) DEFAULT 0,
+    medalCountDiamond TINYINT(100) DEFAULT 0,
     PRIMARY KEY (uuid, game),
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
     INDEX idx_game (game),
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS playerGameData (
 -- Player moderation actions
 CREATE TABLE IF NOT EXISTS playerModerationActions (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     action INT NOT NULL,
     reason VARCHAR(255) NOT NULL DEFAULT '',
     time DATETIME NOT NULL,
@@ -80,8 +80,8 @@ CREATE TABLE IF NOT EXISTS playerModerationActions (
 
 -- Player blocks
 CREATE TABLE IF NOT EXISTS playerBlocks (
-    uuid VARCHAR(16) NOT NULL,
-    targetUuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
+    targetUuid CHAR(16) NOT NULL,
     timestamp DATETIME NOT NULL,
     PRIMARY KEY (uuid, targetUuid),
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
@@ -91,15 +91,15 @@ CREATE TABLE IF NOT EXISTS playerBlocks (
 
 -- Chat messages
 CREATE TABLE IF NOT EXISTS chatMessages (
-    msgId VARCHAR(12) NOT NULL PRIMARY KEY,
-    game VARCHAR(50) NOT NULL,
-    uuid VARCHAR(16) NOT NULL,
-    mapId VARCHAR(4) NOT NULL,
-    prevMapId VARCHAR(4) NOT NULL DEFAULT '',
-    prevLocations TEXT DEFAULT NULL,
+    msgId CHAR(12) NOT NULL PRIMARY KEY,
+    game VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
+    mapId CHAR(4) DEFAULT NULL,
+    prevMapId CHAR(4) DEFAULT NULL,
+    prevLocations VARCHAR(512) DEFAULT NULL,
     x INT NOT NULL DEFAULT 0,
     y INT NOT NULL DEFAULT 0,
-    contents TEXT NOT NULL,
+    contents VARCHAR(150) NOT NULL,
     partyId INT DEFAULT NULL,
     timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
@@ -111,12 +111,12 @@ CREATE TABLE IF NOT EXISTS chatMessages (
 -- Game locations
 CREATE TABLE IF NOT EXISTS gameLocations (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    game VARCHAR(50) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     title VARCHAR(255) NOT NULL,
     titleJP VARCHAR(255) DEFAULT NULL,
-    depth INT NOT NULL DEFAULT 0,
+    depth INT NOT NULL,
     minDepth INT NOT NULL DEFAULT 0,
-    mapIds JSON NOT NULL,
+    mapIds TEXT DEFAULT NULL,
     secret TINYINT(1) NOT NULL DEFAULT 0,
     UNIQUE KEY unique_game_title (game, title),
     INDEX idx_game (game),
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS gameLocations (
 
 -- Player game locations
 CREATE TABLE IF NOT EXISTS playerGameLocations (
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     locationId INT NOT NULL,
     timestamp DATETIME NOT NULL,
     PRIMARY KEY (uuid, locationId),
@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS eventPeriods (
 CREATE TABLE IF NOT EXISTS gameEventPeriods (
     id INT AUTO_INCREMENT PRIMARY KEY,
     periodId INT NOT NULL,
-    game VARCHAR(50) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     enableVms TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (periodId) REFERENCES eventPeriods(id) ON DELETE CASCADE,
     UNIQUE KEY unique_period_game (periodId, game),
@@ -157,10 +157,10 @@ CREATE TABLE IF NOT EXISTS gameEventPeriods (
 -- Event locations
 CREATE TABLE IF NOT EXISTS eventLocations (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    locationId INT NOT NULL,
+    locationId INT DEFAULT NULL,
     gamePeriodId INT NOT NULL,
-    type INT NOT NULL DEFAULT 0,
-    exp INT NOT NULL DEFAULT 0,
+    type INT NOT NULL,
+    exp INT NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
     FOREIGN KEY (locationId) REFERENCES gameLocations(id) ON DELETE CASCADE,
@@ -174,7 +174,7 @@ CREATE TABLE IF NOT EXISTS playerEventLocations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     locationId INT NOT NULL,
     gamePeriodId INT NOT NULL,
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
     FOREIGN KEY (locationId) REFERENCES gameLocations(id) ON DELETE CASCADE,
@@ -186,7 +186,7 @@ CREATE TABLE IF NOT EXISTS playerEventLocations (
 
 -- Player event location queue
 CREATE TABLE IF NOT EXISTS playerEventLocationQueue (
-    game VARCHAR(50) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     date DATE NOT NULL,
     queueIndex INT NOT NULL,
     locationId INT NOT NULL,
@@ -200,7 +200,7 @@ CREATE TABLE IF NOT EXISTS eventVms (
     gamePeriodId INT NOT NULL,
     mapId INT NOT NULL,
     eventIds JSON NOT NULL,
-    exp INT NOT NULL DEFAULT 0,
+    exp INT NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
     FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id) ON DELETE CASCADE,
@@ -211,7 +211,7 @@ CREATE TABLE IF NOT EXISTS eventVms (
 -- Event completions
 CREATE TABLE IF NOT EXISTS eventCompletions (
     eventId INT NOT NULL,
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     type INT NOT NULL,
     timestampCompleted DATETIME NOT NULL,
     exp INT NOT NULL DEFAULT 0,
@@ -222,9 +222,9 @@ CREATE TABLE IF NOT EXISTS eventCompletions (
 
 -- Player tags
 CREATE TABLE IF NOT EXISTS playerTags (
-    uuid VARCHAR(16) NOT NULL,
-    name VARCHAR(255) NOT NULL,
-    timestampUnlocked DATETIME NOT NULL,
+    uuid CHAR(16) NOT NULL,
+    name VARCHAR(32) NOT NULL,
+    timestampUnlocked TIMESTAMP NOT NULL,
     PRIMARY KEY (uuid, name),
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
     INDEX idx_timestamp (timestampUnlocked)
@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS playerTags (
 
 -- Player time trials
 CREATE TABLE IF NOT EXISTS playerTimeTrials (
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     mapId INT NOT NULL,
     seconds INT NOT NULL,
     timestampCompleted DATETIME NOT NULL,
@@ -243,18 +243,18 @@ CREATE TABLE IF NOT EXISTS playerTimeTrials (
 
 -- Badges
 CREATE TABLE IF NOT EXISTS badges (
-    badgeId VARCHAR(255) NOT NULL PRIMARY KEY,
-    game VARCHAR(50) NOT NULL,
+    badgeId VARCHAR(32) NOT NULL PRIMARY KEY,
+    game VARCHAR(16) NOT NULL,
     bp INT NOT NULL DEFAULT 0,
-    hidden TINYINT(1) NOT NULL DEFAULT 0,
+    hidden TINYINT(1) NOT NULL,
     percentUnlocked FLOAT NOT NULL DEFAULT 0,
     INDEX idx_game (game)
 );
 
 -- Player badges
 CREATE TABLE IF NOT EXISTS playerBadges (
-    uuid VARCHAR(16) NOT NULL,
-    badgeId VARCHAR(255) NOT NULL,
+    uuid CHAR(16) NOT NULL,
+    badgeId VARCHAR(32) NOT NULL,
     slotRow INT NOT NULL DEFAULT 0,
     slotCol INT NOT NULL DEFAULT 0,
     timestampUnlocked DATETIME NOT NULL,
@@ -266,7 +266,7 @@ CREATE TABLE IF NOT EXISTS playerBadges (
 
 -- Player badge presets
 CREATE TABLE IF NOT EXISTS playerBadgePresets (
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     presetId INT NOT NULL,
     data TEXT DEFAULT NULL,
     PRIMARY KEY (uuid, presetId),
@@ -275,46 +275,45 @@ CREATE TABLE IF NOT EXISTS playerBadgePresets (
 
 -- Player minigame scores
 CREATE TABLE IF NOT EXISTS playerMinigameScores (
-    uuid VARCHAR(16) NOT NULL,
-    game VARCHAR(50) NOT NULL,
-    minigameId VARCHAR(255) NOT NULL,
+    uuid CHAR(16) NOT NULL,
+    game VARCHAR(16) NOT NULL,
+    minigameId VARCHAR(16) NOT NULL,
     score INT NOT NULL,
-    timestampCompleted DATETIME NOT NULL,
+    timestampCompleted TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, game, minigameId),
-    FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
+    FOREIGN KEY (uuid) REFERENCES players(uuid),
     INDEX idx_game (game)
 );
 
 -- Parties
 CREATE TABLE IF NOT EXISTS parties (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    game VARCHAR(50) NOT NULL,
-    owner VARCHAR(16) NOT NULL,
+    game VARCHAR(16) NOT NULL,
+    owner CHAR(16) NOT NULL,
     name VARCHAR(255) NOT NULL,
-    public TINYINT(1) NOT NULL DEFAULT 0,
-    pass VARCHAR(255) NOT NULL DEFAULT '',
-    theme VARCHAR(255) NOT NULL DEFAULT '',
-    description TEXT DEFAULT NULL,
-    FOREIGN KEY (owner) REFERENCES players(uuid) ON DELETE CASCADE,
-    INDEX idx_game (game),
-    INDEX idx_public (public)
+    public TINYINT(1) NOT NULL,
+    pass VARCHAR(255) NOT NULL,
+    theme VARCHAR(32) NOT NULL,
+    description TEXT NOT NULL,
+    FOREIGN KEY (owner) REFERENCES players(uuid)
 );
 
 -- Party members
 CREATE TABLE IF NOT EXISTS partyMembers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     partyId INT NOT NULL,
-    uuid VARCHAR(16) NOT NULL,
-    FOREIGN KEY (partyId) REFERENCES parties(id) ON DELETE CASCADE,
-    FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
-    UNIQUE KEY unique_party_member (partyId, uuid),
+    uuid CHAR(16) NOT NULL,
+    FOREIGN KEY (uuid) REFERENCES players(uuid),
+    FOREIGN KEY (partyId) REFERENCES parties(id),
+    PRIMARY KEY (partyId, uuid),
+    UNIQUE KEY id (id),
     INDEX idx_uuid (uuid)
 );
 
 -- Player friends
 CREATE TABLE IF NOT EXISTS playerFriends (
-    uuid VARCHAR(16) NOT NULL,
-    targetUuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
+    targetUuid CHAR(16) NOT NULL,
     accepted TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (uuid, targetUuid),
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
@@ -330,7 +329,7 @@ CREATE TABLE IF NOT EXISTS schedules (
     description TEXT DEFAULT NULL,
     ownerUuid VARCHAR(16) NOT NULL,
     partyId INT DEFAULT NULL,
-    game VARCHAR(50) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     official TINYINT(1) NOT NULL DEFAULT 0,
     recurring TINYINT(1) NOT NULL DEFAULT 0,
     intervalValue INT DEFAULT NULL,
@@ -352,7 +351,7 @@ CREATE TABLE IF NOT EXISTS schedules (
 
 -- Player schedule follows
 CREATE TABLE IF NOT EXISTS playerScheduleFollows (
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     scheduleId INT NOT NULL,
     PRIMARY KEY (uuid, scheduleId),
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
@@ -362,7 +361,7 @@ CREATE TABLE IF NOT EXISTS playerScheduleFollows (
 -- Game player counts
 CREATE TABLE IF NOT EXISTS gamePlayerCounts (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    game VARCHAR(50) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     playerCount INT NOT NULL,
     timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_game (game),
@@ -371,7 +370,7 @@ CREATE TABLE IF NOT EXISTS gamePlayerCounts (
 
 -- Game save data
 CREATE TABLE IF NOT EXISTS gameSaveData (
-    uuid VARCHAR(16) NOT NULL PRIMARY KEY,
+    uuid CHAR(16) NOT NULL PRIMARY KEY,
     data MEDIUMBLOB NOT NULL,
     timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
@@ -380,10 +379,10 @@ CREATE TABLE IF NOT EXISTS gameSaveData (
 
 -- Player reports
 CREATE TABLE IF NOT EXISTS playerReports (
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     targetUuid VARCHAR(16) NOT NULL,
     msgId VARCHAR(12) DEFAULT NULL,
-    game VARCHAR(50) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     reason TEXT NOT NULL,
     originalMsg TEXT DEFAULT NULL,
     timestampReported DATETIME NOT NULL,
@@ -397,7 +396,7 @@ CREATE TABLE IF NOT EXISTS playerReports (
 
 -- Push subscriptions (web push notifications)
 CREATE TABLE IF NOT EXISTS pushSubscriptions (
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     endpoint VARCHAR(512) NOT NULL,
     p256dh VARCHAR(255) NOT NULL,
     auth VARCHAR(255) NOT NULL,
@@ -407,10 +406,10 @@ CREATE TABLE IF NOT EXISTS pushSubscriptions (
 
 -- Player screenshots
 CREATE TABLE IF NOT EXISTS playerScreenshots (
-    id VARCHAR(16) NOT NULL PRIMARY KEY,
-    uuid VARCHAR(16) NOT NULL,
-    game VARCHAR(50) NOT NULL,
-    mapId VARCHAR(4) NOT NULL,
+    id CHAR(16) NOT NULL PRIMARY KEY,
+    uuid CHAR(16) NOT NULL,
+    game CHAR(16) NOT NULL,
+    mapId CHAR(4) NOT NULL DEFAULT '0000',
     mapX INT NOT NULL DEFAULT 0,
     mapY INT NOT NULL DEFAULT 0,
     public TINYINT(1) NOT NULL DEFAULT 0,
@@ -428,8 +427,8 @@ CREATE TABLE IF NOT EXISTS playerScreenshots (
 
 -- Player screenshot likes
 CREATE TABLE IF NOT EXISTS playerScreenshotLikes (
-    screenshotId VARCHAR(16) NOT NULL,
-    uuid VARCHAR(16) NOT NULL,
+    screenshotId CHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (screenshotId, uuid),
     FOREIGN KEY (screenshotId) REFERENCES playerScreenshots(id) ON DELETE CASCADE,
@@ -439,9 +438,9 @@ CREATE TABLE IF NOT EXISTS playerScreenshotLikes (
 
 -- Yume 2kki API query cache
 CREATE TABLE IF NOT EXISTS 2kkiApiQueries (
-    action VARCHAR(255) NOT NULL,
-    query TEXT NOT NULL,
-    response MEDIUMTEXT NOT NULL,
+    action VARCHAR(32) NOT NULL,
+    query VARCHAR(500) NOT NULL,
+    response TEXT NOT NULL,
     timestampExpired DATETIME NOT NULL,
     PRIMARY KEY (action, query(255)),
     INDEX idx_expiry (timestampExpired)
@@ -449,7 +448,7 @@ CREATE TABLE IF NOT EXISTS 2kkiApiQueries (
 
 -- Wiki API query cache
 CREATE TABLE IF NOT EXISTS wikiApiQueries (
-    game VARCHAR(50) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     action VARCHAR(255) NOT NULL,
     query TEXT NOT NULL,
     response MEDIUMTEXT NOT NULL,
@@ -461,28 +460,28 @@ CREATE TABLE IF NOT EXISTS wikiApiQueries (
 -- Rankings (ynorankings)
 
 CREATE TABLE IF NOT EXISTS rankingCategories (
-    categoryId VARCHAR(100) NOT NULL,
-    game VARCHAR(50) NOT NULL DEFAULT '',
+    categoryId VARCHAR(40) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     ordinal INT NOT NULL,
     periodic TINYINT(1) DEFAULT 0,
     PRIMARY KEY (categoryId, game)
 );
 
 CREATE TABLE IF NOT EXISTS rankingSubCategories (
-    categoryId VARCHAR(100) NOT NULL,
-    subCategoryId VARCHAR(100) NOT NULL,
-    game VARCHAR(50) NOT NULL DEFAULT '',
+    categoryId VARCHAR(40) NOT NULL,
+    subCategoryId VARCHAR(16) NOT NULL,
+    game VARCHAR(16) NOT NULL,
     ordinal INT NOT NULL,
     active TINYINT(1) DEFAULT 1,
     PRIMARY KEY (categoryId, subCategoryId, game)
 );
 
 CREATE TABLE IF NOT EXISTS rankingEntries (
-    categoryId VARCHAR(100) NOT NULL,
-    subCategoryId VARCHAR(100) NOT NULL,
+    categoryId VARCHAR(40) NOT NULL,
+    subCategoryId VARCHAR(32) NOT NULL,
     position INT NOT NULL,
     actualPosition INT NOT NULL,
-    uuid VARCHAR(16) NOT NULL,
+    uuid CHAR(16) NOT NULL,
     valueInt INT,
     valueFloat FLOAT,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
