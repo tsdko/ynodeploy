@@ -8,10 +8,7 @@ CREATE TABLE IF NOT EXISTS players (
     rank INT NOT NULL DEFAULT 0,
     banned TINYINT(1) NOT NULL,
     muted TINYINT(1) NOT NULL DEFAULT 0,
-    UNIQUE KEY ip (ip),
-    INDEX idx_ip (ip),
-    INDEX idx_banned (banned),
-    INDEX idx_muted (muted)
+    UNIQUE KEY ip (ip)
 );
 
 -- Accounts table - registered user accounts
@@ -28,8 +25,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     timestampRegistered TIMESTAMP NULL DEFAULT NULL,
     timestampLoggedIn TIMESTAMP NULL DEFAULT NULL,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_user (user),
-    INDEX idx_inactive (inactive)
+    INDEX inactive (inactive)
 );
 
 -- Player sessions - authentication tokens
@@ -39,8 +35,7 @@ CREATE TABLE IF NOT EXISTS playerSessions (
     expiration DATETIME NOT NULL,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     UNIQUE KEY sessionId (sessionId),
-    INDEX idx_uuid (uuid),
-    INDEX idx_expiration (expiration)
+    INDEX uuid (uuid)
 );
 
 -- Player game data - per-game player information
@@ -61,10 +56,7 @@ CREATE TABLE IF NOT EXISTS playerGameData (
     medalCountPlatinum TINYINT(100) DEFAULT 0,
     medalCountDiamond TINYINT(100) DEFAULT 0,
     PRIMARY KEY (uuid, game),
-    FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_game (game),
-    INDEX idx_online (online),
-    INDEX idx_lastActive (timestampLastActive)
+    FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
 -- Player moderation actions
@@ -86,9 +78,9 @@ CREATE TABLE IF NOT EXISTS playerBlocks (
     targetUuid CHAR(16) NOT NULL,
     timestamp TIMESTAMP NOT NULL,
     PRIMARY KEY (uuid, targetUuid),
+    INDEX uuid (uuid),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
-    FOREIGN KEY (targetUuid) REFERENCES players(uuid),
-    INDEX idx_timestamp (timestamp)
+    FOREIGN KEY (targetUuid) REFERENCES players(uuid)
 );
 
 -- Chat messages
@@ -105,9 +97,7 @@ CREATE TABLE IF NOT EXISTS chatMessages (
     partyId INT DEFAULT NULL,
     timestamp TIMESTAMP NOT NULL DEFAULT UTC_TIMESTAMP,
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
-    INDEX idx_game (game),
-    INDEX idx_timestamp (timestamp),
-    INDEX idx_party (partyId)
+    INDEX partyId (partyId)
 );
 
 -- Game locations
@@ -120,9 +110,7 @@ CREATE TABLE IF NOT EXISTS gameLocations (
     minDepth INT NOT NULL DEFAULT 0,
     mapIds TEXT DEFAULT NULL,
     secret TINYINT(1) NOT NULL DEFAULT 0,
-    UNIQUE KEY game (game, title),
-    INDEX idx_game (game),
-    INDEX idx_secret (secret)
+    UNIQUE KEY game (game, title)
 );
 
 -- Player game locations
@@ -133,7 +121,8 @@ CREATE TABLE IF NOT EXISTS playerGameLocations (
     PRIMARY KEY (uuid, locationId),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     FOREIGN KEY (locationId) REFERENCES gameLocations(id),
-    INDEX idx_locationId (locationId)
+    INDEX uuid (uuid),
+    INDEX locationId (locationId)
 );
 
 -- Event periods
@@ -142,7 +131,7 @@ CREATE TABLE IF NOT EXISTS eventPeriods (
     periodOrdinal INT NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
-    INDEX idx_dates (startDate, endDate)
+    INDEX idx_periodOrdinal (periodOrdinal)
 );
 
 -- Game event periods
@@ -152,7 +141,7 @@ CREATE TABLE IF NOT EXISTS gameEventPeriods (
     game VARCHAR(16) NOT NULL,
     enableVms TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (periodId) REFERENCES eventPeriods(id),
-    INDEX idx_game (game)
+    INDEX periodId (periodId)
 );
 
 -- Event locations
@@ -165,9 +154,7 @@ CREATE TABLE IF NOT EXISTS eventLocations (
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
     FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id),
-    FOREIGN KEY (locationId) REFERENCES gameLocations(id),
-    INDEX idx_dates (startDate, endDate),
-    INDEX idx_type (type)
+    FOREIGN KEY (locationId) REFERENCES gameLocations(id)
 );
 
 -- Player event locations
@@ -180,9 +167,7 @@ CREATE TABLE IF NOT EXISTS playerEventLocations (
     endDate DATE NOT NULL,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id),
-    FOREIGN KEY (locationId) REFERENCES gameLocations(id),
-    INDEX idx_dates (startDate, endDate),
-    INDEX idx_uuid (uuid)
+    FOREIGN KEY (locationId) REFERENCES gameLocations(id)
 );
 
 -- Player event location queue
@@ -204,9 +189,7 @@ CREATE TABLE IF NOT EXISTS eventVms (
     exp INT NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
-    FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id),
-    INDEX idx_dates (startDate, endDate),
-    INDEX idx_map (mapId)
+    FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id)
 );
 
 -- Event completions
@@ -217,8 +200,9 @@ CREATE TABLE IF NOT EXISTS eventCompletions (
     timestampCompleted TIMESTAMP NULL DEFAULT NULL,
     exp INT NOT NULL,
     PRIMARY KEY (eventId, type, uuid),
+    INDEX eventId (eventId),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_timestamp (timestampCompleted)
+    INDEX idx_timestampCompleted (timestampCompleted)
 );
 
 -- Player tags
@@ -227,8 +211,7 @@ CREATE TABLE IF NOT EXISTS playerTags (
     name VARCHAR(32) NOT NULL,
     timestampUnlocked TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, name),
-    FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_timestamp (timestampUnlocked)
+    FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
 -- Player time trials
@@ -240,7 +223,6 @@ CREATE TABLE IF NOT EXISTS playerTimeTrials (
     timestampCompleted TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, mapId),
     UNIQUE KEY id (id),
-    INDEX idx_timestamp (timestampCompleted),
     FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
@@ -250,8 +232,7 @@ CREATE TABLE IF NOT EXISTS badges (
     game VARCHAR(16) NOT NULL,
     bp INT NOT NULL DEFAULT 0,
     hidden TINYINT(1) NOT NULL,
-    percentUnlocked FLOAT NOT NULL DEFAULT 0,
-    INDEX idx_game (game)
+    percentUnlocked FLOAT NOT NULL DEFAULT 0
 );
 
 -- Player badges
@@ -262,9 +243,7 @@ CREATE TABLE IF NOT EXISTS playerBadges (
     slotCol INT NOT NULL DEFAULT 0,
     timestampUnlocked TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, badgeId),
-    FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_slot (uuid, slotRow, slotCol),
-    INDEX idx_timestamp (timestampUnlocked)
+    FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
 -- Player badge presets
@@ -284,8 +263,7 @@ CREATE TABLE IF NOT EXISTS playerMinigameScores (
     score INT NOT NULL,
     timestampCompleted TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, minigameId),
-    FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_game (game)
+    FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
 -- Parties
@@ -310,7 +288,7 @@ CREATE TABLE IF NOT EXISTS partyMembers (
     FOREIGN KEY (partyId) REFERENCES parties(id),
     PRIMARY KEY (partyId, uuid),
     UNIQUE KEY id (id),
-    INDEX idx_uuid (uuid)
+    INDEX uuid (uuid)
 );
 
 -- Player friends
@@ -321,8 +299,7 @@ CREATE TABLE IF NOT EXISTS playerFriends (
     PRIMARY KEY (uuid, targetUuid),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     FOREIGN KEY (targetUuid) REFERENCES players(uuid),
-    INDEX idx_target (targetUuid),
-    INDEX idx_accepted (accepted)
+    INDEX uuid (uuid)
 );
 
 -- Schedules
@@ -365,9 +342,7 @@ CREATE TABLE IF NOT EXISTS playerScheduleFollows (
 CREATE TABLE IF NOT EXISTS gamePlayerCounts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     game VARCHAR(16) NOT NULL,
-    playerCount INT NOT NULL,
-    INDEX idx_game (game),
-    INDEX idx_timestamp (timestamp)
+    playerCount INT NOT NULL
 );
 
 -- Game save data
@@ -419,12 +394,7 @@ CREATE TABLE IF NOT EXISTS playerScreenshots (
     spoiler TINYINT(1) NOT NULL DEFAULT 0,
     temp TINYINT(1) NOT NULL DEFAULT 0,
     timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_game (game),
-    INDEX idx_public (public),
-    INDEX idx_temp (temp),
-    INDEX idx_timestamp (timestamp),
-    INDEX idx_publicTimestamp (publicTimestamp)
+    FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
 -- Player screenshot likes
@@ -435,7 +405,8 @@ CREATE TABLE IF NOT EXISTS playerScreenshotLikes (
     PRIMARY KEY (uuid, screenshotId),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     FOREIGN KEY (screenshotId) REFERENCES playerScreenshots(id) ON DELETE CASCADE,
-    INDEX idx_timestamp (timestamp)
+    INDEX uuid (uuid),
+    INDEX screenshotId (screenshotId)
 );
 
 -- Yume 2kki API query cache
@@ -444,8 +415,7 @@ CREATE TABLE IF NOT EXISTS 2kkiApiQueries (
     query VARCHAR(500) NOT NULL,
     response TEXT NOT NULL,
     timestampExpired TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (action, query),
-    INDEX idx_expiry (timestampExpired)
+    PRIMARY KEY (action, query)
 );
 
 -- Wiki API query cache
