@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS players (
     rank INT NOT NULL DEFAULT 0,
     banned TINYINT(1) NOT NULL,
     muted TINYINT(1) NOT NULL DEFAULT 0,
+    UNIQUE KEY ip (ip),
     INDEX idx_ip (ip),
     INDEX idx_banned (banned),
     INDEX idx_muted (muted)
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS playerSessions (
     uuid CHAR(16) NOT NULL,
     expiration DATETIME NOT NULL,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
+    UNIQUE KEY sessionId (sessionId),
     INDEX idx_uuid (uuid),
     INDEX idx_expiration (expiration)
 );
@@ -118,7 +120,7 @@ CREATE TABLE IF NOT EXISTS gameLocations (
     minDepth INT NOT NULL DEFAULT 0,
     mapIds TEXT DEFAULT NULL,
     secret TINYINT(1) NOT NULL DEFAULT 0,
-    UNIQUE KEY unique_game_title (game, title),
+    UNIQUE KEY game (game, title),
     INDEX idx_game (game),
     INDEX idx_secret (secret)
 );
@@ -150,7 +152,6 @@ CREATE TABLE IF NOT EXISTS gameEventPeriods (
     game VARCHAR(16) NOT NULL,
     enableVms TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (periodId) REFERENCES eventPeriods(id),
-    UNIQUE KEY unique_period_game (periodId, game),
     INDEX idx_game (game)
 );
 
@@ -237,8 +238,9 @@ CREATE TABLE IF NOT EXISTS playerTimeTrials (
     seconds INT NOT NULL,
     timestampCompleted TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, mapId),
-    FOREIGN KEY (uuid) REFERENCES players(uuid),
-    INDEX idx_timestamp (timestampCompleted)
+    UNIQUE KEY id (id),
+    INDEX idx_timestamp (timestampCompleted),
+    FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
 -- Badges
