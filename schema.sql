@@ -216,7 +216,7 @@ CREATE TABLE IF NOT EXISTS eventCompletions (
     type INT NOT NULL DEFAULT 0,
     timestampCompleted TIMESTAMP NULL DEFAULT NULL,
     exp INT NOT NULL,
-    PRIMARY KEY (eventId, uuid, type),
+    PRIMARY KEY (eventId, type, uuid),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     INDEX idx_timestamp (timestampCompleted)
 );
@@ -282,7 +282,7 @@ CREATE TABLE IF NOT EXISTS playerMinigameScores (
     minigameId VARCHAR(16) NOT NULL,
     score INT NOT NULL,
     timestampCompleted TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (uuid, game, minigameId),
+    PRIMARY KEY (uuid, minigameId),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     INDEX idx_game (game)
 );
@@ -302,7 +302,7 @@ CREATE TABLE IF NOT EXISTS parties (
 
 -- Party members
 CREATE TABLE IF NOT EXISTS partyMembers (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT AUTO_INCREMENT,
     partyId INT NOT NULL,
     uuid CHAR(16) NOT NULL,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
@@ -432,7 +432,7 @@ CREATE TABLE IF NOT EXISTS playerScreenshotLikes (
     screenshotId CHAR(16) NOT NULL,
     uuid CHAR(16) NOT NULL,
     timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (screenshotId, uuid),
+    PRIMARY KEY (uuid, screenshotId),
     FOREIGN KEY (screenshotId) REFERENCES playerScreenshots(id) ON DELETE CASCADE,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     INDEX idx_timestamp (timestamp)
@@ -444,7 +444,7 @@ CREATE TABLE IF NOT EXISTS 2kkiApiQueries (
     query VARCHAR(500) NOT NULL,
     response TEXT NOT NULL,
     timestampExpired TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (action, query(255)),
+    PRIMARY KEY (action, query),
     INDEX idx_expiry (timestampExpired)
 );
 
@@ -475,7 +475,7 @@ CREATE TABLE IF NOT EXISTS rankingSubCategories (
     game VARCHAR(16) NOT NULL,
     ordinal INT NOT NULL,
     active TINYINT(1) DEFAULT 1,
-    PRIMARY KEY (categoryId, subCategoryId, game)
+    PRIMARY KEY (subCategoryId, categoryId, game)
 );
 
 CREATE TABLE IF NOT EXISTS rankingEntries (
@@ -487,6 +487,6 @@ CREATE TABLE IF NOT EXISTS rankingEntries (
     valueInt INT,
     valueFloat FLOAT,
     timestamp TIMESTAMP NULL DEFAULT NULL,
-    PRIMARY KEY (categoryId, subCategoryId, position, timestamp),
+    PRIMARY KEY (categoryId, subCategoryId, uuid),
     FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
