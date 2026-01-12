@@ -17,13 +17,13 @@ CREATE TABLE IF NOT EXISTS accounts (
     ip VARCHAR(39) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
     user VARCHAR(12) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL UNIQUE,
     pass CHAR(60) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+    timestampRegistered TIMESTAMP NULL DEFAULT NULL,
+    timestampLoggedIn TIMESTAMP NULL DEFAULT NULL,
     badge VARCHAR(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL DEFAULT 'null',
     badgeSlotRows INT NOT NULL DEFAULT 1,
     badgeSlotCols INT NOT NULL DEFAULT 3,
     screenshotLimit INT NOT NULL DEFAULT 10,
     inactive TINYINT(1) NOT NULL DEFAULT 0,
-    timestampRegistered TIMESTAMP NULL DEFAULT NULL,
-    timestampLoggedIn TIMESTAMP NULL DEFAULT NULL,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
     INDEX inactive (inactive)
 );
@@ -46,15 +46,15 @@ CREATE TABLE IF NOT EXISTS playerGameData (
     systemName VARCHAR(32) NOT NULL DEFAULT '',
     spriteName VARCHAR(32) NOT NULL DEFAULT '',
     spriteIndex TINYINT(8) NOT NULL DEFAULT 0,
-    online TINYINT(1) NOT NULL DEFAULT 0,
-    timestampLastActive TIMESTAMP NOT NULL DEFAULT UTC_TIMESTAMP,
-    lastGlobalMsgId CHAR(12) DEFAULT NULL,
-    lastPartyMsgId CHAR(12) DEFAULT NULL,
     medalCountBronze TINYINT(100) DEFAULT 0,
     medalCountSilver TINYINT(100) DEFAULT 0,
     medalCountGold TINYINT(100) DEFAULT 0,
     medalCountPlatinum TINYINT(100) DEFAULT 0,
     medalCountDiamond TINYINT(100) DEFAULT 0,
+    online TINYINT(1) NOT NULL DEFAULT 0,
+    timestampLastActive TIMESTAMP NOT NULL DEFAULT UTC_TIMESTAMP,
+    lastGlobalMsgId CHAR(12) DEFAULT NULL,
+    lastPartyMsgId CHAR(12) DEFAULT NULL,
     PRIMARY KEY (uuid, game),
     FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
@@ -88,12 +88,12 @@ CREATE TABLE IF NOT EXISTS chatMessages (
     msgId CHAR(12) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL PRIMARY KEY,
     game VARCHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     uuid CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+    contents VARCHAR(150) NOT NULL,
     mapId CHAR(4) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
     prevMapId CHAR(4) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
     prevLocations VARCHAR(512) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
     x INT NOT NULL DEFAULT 0,
     y INT NOT NULL DEFAULT 0,
-    contents VARCHAR(150) NOT NULL,
     partyId INT DEFAULT NULL,
     timestamp TIMESTAMP NOT NULL DEFAULT UTC_TIMESTAMP,
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
@@ -129,9 +129,9 @@ CREATE TABLE IF NOT EXISTS playerGameLocations (
 -- Event periods
 CREATE TABLE IF NOT EXISTS eventPeriods (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    periodOrdinal INT NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
+    periodOrdinal INT NOT NULL,
     INDEX idx_periodOrdinal (periodOrdinal)
 );
 
@@ -151,9 +151,9 @@ CREATE TABLE IF NOT EXISTS eventLocations (
     locationId INT DEFAULT NULL,
     gamePeriodId INT NOT NULL,
     type INT NOT NULL,
-    exp INT NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
+    exp INT NOT NULL,
     FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id),
     FOREIGN KEY (locationId) REFERENCES gameLocations(id)
 );
@@ -187,9 +187,9 @@ CREATE TABLE IF NOT EXISTS eventVms (
     gamePeriodId INT NOT NULL,
     mapId INT NOT NULL,
     eventIds JSON NOT NULL,
-    exp INT NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
+    exp INT NOT NULL,
     FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id)
 );
 
@@ -197,9 +197,9 @@ CREATE TABLE IF NOT EXISTS eventVms (
 CREATE TABLE IF NOT EXISTS eventCompletions (
     eventId INT NOT NULL,
     uuid CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
-    type INT NOT NULL DEFAULT 0,
     timestampCompleted TIMESTAMP NULL DEFAULT NULL,
     exp INT NOT NULL,
+    type INT NOT NULL DEFAULT 0,
     PRIMARY KEY (eventId, type, uuid),
     INDEX eventId (eventId),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
@@ -231,8 +231,8 @@ CREATE TABLE IF NOT EXISTS playerTimeTrials (
 CREATE TABLE IF NOT EXISTS badges (
     badgeId VARCHAR(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL PRIMARY KEY,
     game VARCHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
-    bp INT NOT NULL DEFAULT 0,
     hidden TINYINT(1) NOT NULL,
+    bp INT NOT NULL DEFAULT 0,
     percentUnlocked FLOAT NOT NULL DEFAULT 0
 );
 
@@ -240,9 +240,9 @@ CREATE TABLE IF NOT EXISTS badges (
 CREATE TABLE IF NOT EXISTS playerBadges (
     uuid CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     badgeId VARCHAR(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+    timestampUnlocked TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     slotRow INT NOT NULL DEFAULT 0,
     slotCol INT NOT NULL DEFAULT 0,
-    timestampUnlocked TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, badgeId),
     FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
@@ -259,10 +259,10 @@ CREATE TABLE IF NOT EXISTS playerBadgePresets (
 -- Player minigame scores
 CREATE TABLE IF NOT EXISTS playerMinigameScores (
     uuid CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
-    game VARCHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     minigameId VARCHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     score INT NOT NULL,
     timestampCompleted TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    game VARCHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     PRIMARY KEY (uuid, minigameId),
     FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
@@ -274,9 +274,9 @@ CREATE TABLE IF NOT EXISTS parties (
     owner CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     name VARCHAR(255) NOT NULL,
     public TINYINT(1) NOT NULL,
-    pass VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     theme VARCHAR(32) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
     description TEXT NOT NULL,
+    pass VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     FOREIGN KEY (owner) REFERENCES players(uuid)
 );
 
@@ -390,18 +390,18 @@ CREATE TABLE IF NOT EXISTS playerScreenshots (
     mapId CHAR(4) NOT NULL DEFAULT '0000',
     mapX INT NOT NULL DEFAULT 0,
     mapY INT NOT NULL DEFAULT 0,
+    timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     public TINYINT(1) NOT NULL DEFAULT 0,
     publicTimestamp TIMESTAMP NULL DEFAULT NULL,
     spoiler TINYINT(1) NOT NULL DEFAULT 0,
     temp TINYINT(1) NOT NULL DEFAULT 0,
-    timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (uuid) REFERENCES players(uuid)
 );
 
 -- Player screenshot likes
 CREATE TABLE IF NOT EXISTS playerScreenshotLikes (
-    screenshotId CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     uuid CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+    screenshotId CHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, screenshotId),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
@@ -441,8 +441,8 @@ CREATE TABLE IF NOT EXISTS rankingCategories (
 );
 
 CREATE TABLE IF NOT EXISTS rankingSubCategories (
-    categoryId VARCHAR(40) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     subCategoryId VARCHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+    categoryId VARCHAR(40) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     game VARCHAR(16) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     ordinal INT NOT NULL,
     active TINYINT(1) DEFAULT 1,
