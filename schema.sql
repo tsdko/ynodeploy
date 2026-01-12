@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS players (
     uuid CHAR(16) NOT NULL PRIMARY KEY,
     ip VARCHAR(39) DEFAULT NULL,
     rank INT NOT NULL DEFAULT 0,
-    banned TINYINT(1) NOT NULL DEFAULT 0,
+    banned TINYINT(1) NOT NULL,
     muted TINYINT(1) NOT NULL DEFAULT 0,
     INDEX idx_ip (ip),
     INDEX idx_banned (banned),
@@ -172,7 +172,7 @@ CREATE TABLE IF NOT EXISTS eventLocations (
 -- Player event locations
 CREATE TABLE IF NOT EXISTS playerEventLocations (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    locationId INT NOT NULL,
+    locationId INT DEFAULT NULL,
     gamePeriodId INT NOT NULL,
     uuid CHAR(16) NOT NULL,
     startDate DATE NOT NULL,
@@ -212,9 +212,9 @@ CREATE TABLE IF NOT EXISTS eventVms (
 CREATE TABLE IF NOT EXISTS eventCompletions (
     eventId INT NOT NULL,
     uuid CHAR(16) NOT NULL,
-    type INT NOT NULL,
+    type INT NOT NULL DEFAULT 0,
     timestampCompleted DATETIME NOT NULL,
-    exp INT NOT NULL DEFAULT 0,
+    exp INT NOT NULL,
     PRIMARY KEY (eventId, uuid, type),
     FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE,
     INDEX idx_timestamp (timestampCompleted)
