@@ -233,6 +233,7 @@ CREATE TABLE IF NOT EXISTS playerTags (
 
 -- Player time trials
 CREATE TABLE IF NOT EXISTS playerTimeTrials (
+    id INT AUTO_INCREMENT,
     uuid CHAR(16) NOT NULL,
     mapId INT NOT NULL,
     seconds INT NOT NULL,
@@ -365,7 +366,6 @@ CREATE TABLE IF NOT EXISTS gamePlayerCounts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     game VARCHAR(16) NOT NULL,
     playerCount INT NOT NULL,
-    timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_game (game),
     INDEX idx_timestamp (timestamp)
 );
