@@ -178,9 +178,9 @@ CREATE TABLE IF NOT EXISTS playerEventLocations (
     uuid CHAR(16) NOT NULL,
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
-    FOREIGN KEY (locationId) REFERENCES gameLocations(id),
-    FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id),
     FOREIGN KEY (uuid) REFERENCES players(uuid),
+    FOREIGN KEY (gamePeriodId) REFERENCES gameEventPeriods(id),
+    FOREIGN KEY (locationId) REFERENCES gameLocations(id),
     INDEX idx_dates (startDate, endDate),
     INDEX idx_uuid (uuid)
 );
@@ -433,8 +433,8 @@ CREATE TABLE IF NOT EXISTS playerScreenshotLikes (
     uuid CHAR(16) NOT NULL,
     timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (uuid, screenshotId),
-    FOREIGN KEY (screenshotId) REFERENCES playerScreenshots(id) ON DELETE CASCADE,
     FOREIGN KEY (uuid) REFERENCES players(uuid),
+    FOREIGN KEY (screenshotId) REFERENCES playerScreenshots(id) ON DELETE CASCADE,
     INDEX idx_timestamp (timestamp)
 );
 
@@ -475,7 +475,8 @@ CREATE TABLE IF NOT EXISTS rankingSubCategories (
     game VARCHAR(16) NOT NULL,
     ordinal INT NOT NULL,
     active TINYINT(1) DEFAULT 1,
-    PRIMARY KEY (subCategoryId, categoryId, game)
+    PRIMARY KEY (subCategoryId, categoryId, game),
+    FOREIGN KEY (categoryId) REFERENCES rankingCategories (categoryId)
 );
 
 CREATE TABLE IF NOT EXISTS rankingEntries (
@@ -488,5 +489,6 @@ CREATE TABLE IF NOT EXISTS rankingEntries (
     valueFloat FLOAT,
     timestamp TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (categoryId, subCategoryId, uuid),
-    FOREIGN KEY (uuid) REFERENCES players(uuid)
+    FOREIGN KEY (uuid) REFERENCES players(uuid),
+    FOREIGN KEY (categoryId) REFERENCES rankingCategories(categoryId)
 );
